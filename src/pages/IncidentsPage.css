@@ -1,0 +1,249 @@
+/* עיצוב מסך ניהול התקלות */
+
+.incidents-page {
+  direction: rtl;
+  color: #e5eaf3;
+}
+
+.incidents-page .topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.incidents-page .topbar h1 {
+  font-size: 26px;
+  margin: 0 0 7px;
+}
+
+.incidents-page .topbar p {
+  color: #8492a8;
+  font-size: 13px;
+  margin: 0;
+}
+
+.incident-add-button,
+.incident-save-button {
+  background: linear-gradient(135deg, #17a99f, #2773d8);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 11px 20px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  transition: 0.2s;
+}
+
+.incident-add-button:hover,
+.incident-save-button:hover {
+  filter: brightness(1.15);
+}
+
+.incident-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.incident-stat {
+  background: #121d2e;
+  border: 1px solid #26354c;
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.incident-stat span {
+  display: block;
+  color: #99a7bb;
+  font-size: 12px;
+}
+
+.incident-stat strong {
+  display: block;
+  font-size: 27px;
+  margin-top: 9px;
+}
+
+.incident-form-panel {
+  border-color: #287d76;
+}
+
+.incident-form-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.incident-form-heading h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.incident-close-button {
+  background: transparent;
+  border: none;
+  color: #aab7c9;
+  cursor: pointer;
+  font-size: 17px;
+}
+
+.incident-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.incident-form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #aebbd0;
+  font-size: 12px;
+}
+
+.incident-form-grid input,
+.incident-form-grid select {
+  width: 100%;
+  background: #0d1726;
+  color: #e5eaf3;
+  border: 1px solid #34445d;
+  border-radius: 7px;
+  padding: 11px;
+  outline: none;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.incident-form-grid input:focus,
+.incident-form-grid select:focus {
+  border-color: #35bdb3;
+}
+
+.incident-form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.incident-save-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.incident-cancel-button {
+  background: #26354c;
+  color: #c3cede;
+  border: 1px solid #3a4b64;
+  border-radius: 8px;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.incident-actions {
+  display: flex;
+  gap: 7px;
+}
+
+.incident-edit-button,
+.incident-delete-button {
+  border: none;
+  border-radius: 5px;
+  padding: 7px 10px;
+  font-family: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.incident-edit-button {
+  background: #1c3550;
+  color: #78baff;
+}
+
+.incident-delete-button {
+  background: #48282e;
+  color: #ff8585;
+}
+
+.incident-edit-button:hover,
+.incident-delete-button:hover {
+  filter: brightness(1.25);
+}
+
+.incident-message {
+  border-radius: 8px;
+  padding: 13px 16px;
+  margin-bottom: 16px;
+  font-size: 12px;
+}
+
+.success-message {
+  background: #153b32;
+  color: #5fdaa9;
+  border: 1px solid #27664e;
+}
+
+.error-message {
+  background: #48282e;
+  color: #ff9999;
+  border: 1px solid #793b45;
+  overflow-wrap: anywhere;
+}
+
+.incident-empty {
+  text-align: center;
+  color: #8492a8;
+  padding: 35px 15px;
+  font-size: 13px;
+}
+
+.incidents-page .panel {
+  margin-bottom: 20px;
+}
+
+.incidents-page .table-wrap {
+  overflow-x: auto;
+}
+
+.incidents-page table {
+  min-width: 950px;
+}
+
+@media (max-width: 850px) {
+  .incident-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .incidents-page .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .incident-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .incident-stats {
+    gap: 9px;
+  }
+
+  .incident-stat {
+    padding: 13px;
+  }
+
+  .incident-stat strong {
+    font-size: 22px;
+  }
+
+  .incident-form-actions {
+    flex-wrap: wrap;
+  }
+}
