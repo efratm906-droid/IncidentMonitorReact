@@ -1,14 +1,29 @@
-
 import { useEffect, useState } from "react";
 import "./IncidentUpdatesPage.css";
 
 const API = "http://localhost:5010/api";
 
+// המרת תאריך לפורמט של שדה תאריך ושעה, לפי השעון המקומי
+function toInputDate(value) {
+  const date = new Date(value);
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+
+  return local.toISOString().slice(0, 16);
+}
+
+// הצגת השדה המחושב מהשרת
+function daysAgoLabel(days) {
+  if (days <= 0) return "היום";
+  if (days === 1) return "אתמול";
+
+  return `לפני ${days} ימים`;
+}
+
 const emptyForm = {
-  message: "",
+  content: "",
   incidentId: "",
   engineerId: "",
-  createdAt: new Date().toISOString().slice(0, 16),
+  createdAt: "",
 };
 
 export default function IncidentUpdatesPage() {
@@ -69,7 +84,7 @@ export default function IncidentUpdatesPage() {
     setEditingId(null);
     setForm({
       ...emptyForm,
-      createdAt: new Date().toISOString().slice(0, 16),
+      createdAt: toInputDate(new Date()),
     });
     setError("");
     setShowForm(true);
@@ -78,12 +93,10 @@ export default function IncidentUpdatesPage() {
   function openEdit(item) {
     setEditingId(item.id);
     setForm({
-      message: item.message || "",
+      content: item.content || "",
       incidentId: item.incidentId ? String(item.incidentId) : "",
       engineerId: item.engineerId ? String(item.engineerId) : "",
-      createdAt: item.createdAt
-        ? new Date(item.createdAt).toISOString().slice(0, 16)
-        : "",
+      createdAt: item.createdAt ? toInputDate(item.createdAt) : "",
     });
     setError("");
     setShowForm(true);
@@ -103,16 +116,16 @@ export default function IncidentUpdatesPage() {
   async function handleSubmit(event) {
     event.preventDefault();
 
-    if (!form.message.trim() || !form.incidentId || !form.engineerId) {
+    if (!form.content.trim() || !form.incidentId || !form.engineerId) {
       setError("יש למלא הודעה, לבחור תקלה ולבחור מהנדס מטפל.");
       return;
     }
 
     const body = {
-      message: form.message.trim(),
+      content: form.content.trim(),
       incidentId: Number(form.incidentId),
       engineerId: Number(form.engineerId),
-      createdAt: new Date(form.createdAt).toISOString(),
+      createdAt: form.createdAt,
     };
 
     try {
@@ -152,18 +165,6 @@ export default function IncidentUpdatesPage() {
     }
   }
 
-  function incidentTitle(id) {
-    const incident = incidents.find((x) => x.id === id);
-    return incident?.title || `תקלה ${id}`;
-  }
-
-  function engineerName(id) {
-    const engineer = engineers.find((x) => x.id === id);
-    return engineer
-      ? `${engineer.firstName} ${engineer.lastName}`
-      : `מהנדס ${id}`;
-  }
-
   return (
     <main className="updates-page" dir="rtl">
       <header className="updates-header">
@@ -193,9 +194,9 @@ export default function IncidentUpdatesPage() {
             <label className="updates-full">
               תוכן העדכון
               <textarea
-                name="message"
+                name="content"
                 rows="4"
-                value={form.message}
+                value={form.content}
                 onChange={handleChange}
                 placeholder="תארי את הפעולות שבוצעו במהלך הטיפול בתקלה..."
                 required
@@ -228,7 +229,7 @@ export default function IncidentUpdatesPage() {
                 <option value="">בחירת מהנדס</option>
                 {engineers.map((e) => (
                   <option key={e.id} value={e.id}>
-                    {e.firstName} {e.lastName}
+                    {e.fullName}
                   </option>
                 ))}
               </select>
@@ -275,6 +276,7 @@ export default function IncidentUpdatesPage() {
                   <th>תקלה</th>
                   <th>מהנדס מטפל</th>
                   <th>תאריך ושעה</th>
+                  <th>מתי</th>
                   <th>פעולות</th>
                 </tr>
               </thead>
@@ -282,18 +284,15 @@ export default function IncidentUpdatesPage() {
               <tbody>
                 {items.map((item) => (
                   <tr key={item.id}>
-                    <td className="updates-message">{item.message}</td>
-                    <td>{item.incident?.title || incidentTitle(item.incidentId)}</td>
-                    <td>
-                      {item.engineer
-                        ? `${item.engineer.firstName} ${item.engineer.lastName}`
-                        : engineerName(item.engineerId)}
-                    </td>
+                    <td className="updates-message">{item.content}</td>
+                    <td>{item.incidentTitle}</td>
+                    <td>{item.engineerName}</td>
                     <td>
                       {item.createdAt
                         ? new Date(item.createdAt).toLocaleString("he-IL")
                         : "—"}
                     </td>
+                    <td>{daysAgoLabel(item.daysAgo)}</td>
                     <td>
                       <div className="updates-actions">
                         <button className="updates-edit" onClick={() => openEdit(item)}>
@@ -309,7 +308,7 @@ export default function IncidentUpdatesPage() {
 
                 {items.length === 0 && (
                   <tr>
-                    <td colSpan="5" className="updates-empty">אין עדכונים להצגה</td>
+                    <td colSpan="6" className="updates-empty">אין עדכונים להצגה</td>
                   </tr>
                 )}
               </tbody>

@@ -1,9 +1,8 @@
-
 import { useEffect, useState } from "react";
 import "./NotificationsPage.css";
 
 const API = "http://localhost:5010/api";
-const emptyForm = { name: "", isEnabled: true };
+const emptyForm = { name: "", isActive: true };
 
 const channelLabels = {
   Email: "דואר אלקטרוני",
@@ -70,7 +69,7 @@ export default function NotificationsPage() {
     setEditingId(item.id);
     setForm({
       name: item.name || "",
-      isEnabled: Boolean(item.isEnabled),
+      isActive: Boolean(item.isActive),
     });
     setError("");
     setShowForm(true);
@@ -92,7 +91,7 @@ export default function NotificationsPage() {
 
     const body = {
       name: form.name.trim(),
-      isEnabled: form.isEnabled,
+      isActive: form.isActive,
     };
 
     try {
@@ -114,7 +113,7 @@ export default function NotificationsPage() {
       closeForm();
       await loadData();
     } catch {
-      setError("שמירת ערוץ ההתראות נכשלה.");
+      setError("שמירת ערוץ ההתראות נכשלה. ייתכן ששם הערוץ כבר קיים.");
     } finally {
       setSaving(false);
     }
@@ -134,7 +133,7 @@ export default function NotificationsPage() {
     }
   }
 
-  const enabledCount = items.filter((x) => x.isEnabled).length;
+  const enabledCount = items.filter((x) => x.isActive).length;
   const disabledCount = items.length - enabledCount;
 
   return (
@@ -165,23 +164,20 @@ export default function NotificationsPage() {
           <form className="notifications-form" onSubmit={handleSubmit}>
             <label>
               שם הערוץ
-              <select
+              <input
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
+                placeholder="לדוגמה: Teams"
+                maxLength={50}
                 required
-              >
-                <option value="">בחירת ערוץ</option>
-                <option value="Email">דואר אלקטרוני</option>
-                <option value="Slack">סלאק</option>
-                <option value="SMS">הודעות טקסט</option>
-              </select>
+              />
             </label>
 
             <label className="notifications-checkbox">
               <input
                 type="checkbox"
-                checked={form.isEnabled}
-                onChange={(e) => setForm({ ...form, isEnabled: e.target.checked })}
+                checked={form.isActive}
+                onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
               />
               הערוץ פעיל
             </label>
@@ -214,7 +210,7 @@ export default function NotificationsPage() {
                 <tr>
                   <th>שם הערוץ</th>
                   <th>מצב</th>
-                  <th>מספר מזהה</th>
+                  <th>מהנדסים בערוץ</th>
                   <th>פעולות</th>
                 </tr>
               </thead>
@@ -226,11 +222,11 @@ export default function NotificationsPage() {
                       {displayChannelName(item.name)}
                     </td>
                     <td>
-                      <span className={item.isEnabled ? "notifications-status active" : "notifications-status inactive"}>
-                        {item.isEnabled ? "פעיל" : "לא פעיל"}
+                      <span className={item.isActive ? "notifications-status active" : "notifications-status inactive"}>
+                        {item.isActive ? "פעיל" : "לא פעיל"}
                       </span>
                     </td>
-                    <td>{item.id}</td>
+                    <td>{item.engineersCount}</td>
                     <td>
                       <div className="notifications-actions">
                         <button className="notifications-edit" onClick={() => openEdit(item)}>

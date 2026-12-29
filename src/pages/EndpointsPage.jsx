@@ -1,9 +1,8 @@
-
 import { useEffect, useState } from "react";
 import "./EndpointsPage.css";
 
 const API = "http://localhost:5010/api";
-const emptyForm = { path: "", httpMethod: "GET", serviceId: "" };
+const emptyForm = { path: "", method: "GET", serviceId: "" };
 
 const methodLabels = {
   GET: "קבלת נתונים",
@@ -85,7 +84,7 @@ export default function EndpointsPage() {
     setEditingId(item.id);
     setForm({
       path: item.path || "",
-      httpMethod: item.httpMethod || "GET",
+      method: item.method || "GET",
       serviceId: item.serviceId ? String(item.serviceId) : "",
     });
     setError("");
@@ -108,7 +107,7 @@ export default function EndpointsPage() {
 
     const body = {
       path: form.path.trim(),
-      httpMethod: form.httpMethod,
+      method: form.method,
       serviceId: Number(form.serviceId),
     };
 
@@ -145,13 +144,8 @@ export default function EndpointsPage() {
       await request(`${API}/Endpoint/${item.id}`, { method: "DELETE" });
       await loadData();
     } catch {
-      setError("מחיקת נקודת הקצה נכשלה.");
+      setError("מחיקת נקודת הקצה נכשלה. לא ניתן למחוק נקודת קצה שיש לה בדיקות תקינות.");
     }
-  }
-
-  function serviceName(id) {
-    const name = services.find((s) => s.id === id)?.serviceName;
-    return displayServiceName(name);
   }
 
   return (
@@ -180,7 +174,7 @@ export default function EndpointsPage() {
         </article>
         <article>
           <span>סוגי פעולות</span>
-          <strong>{new Set(items.map((x) => x.httpMethod)).size}</strong>
+          <strong>{new Set(items.map((x) => x.method)).size}</strong>
         </article>
       </section>
 
@@ -202,8 +196,8 @@ export default function EndpointsPage() {
             <label>
               סוג הפעולה
               <select
-                value={form.httpMethod}
-                onChange={(e) => setForm({ ...form, httpMethod: e.target.value })}
+                value={form.method}
+                onChange={(e) => setForm({ ...form, method: e.target.value })}
               >
                 {Object.entries(methodLabels).map(([value, label]) => (
                   <option key={value} value={value}>{label}</option>
@@ -253,7 +247,7 @@ export default function EndpointsPage() {
             <table>
               <thead>
                 <tr>
-                  <th>נתיב</th>
+                  <th>כתובת מלאה</th>
                   <th>סוג הפעולה</th>
                   <th>שירות</th>
                   <th>פעולות</th>
@@ -263,17 +257,13 @@ export default function EndpointsPage() {
               <tbody>
                 {items.map((item) => (
                   <tr key={item.id}>
-                    <td className="endpoints-path">{item.path}</td>
+                    <td className="endpoints-path">{item.displayName}</td>
                     <td>
                       <span className="endpoints-method">
-                        {methodLabels[item.httpMethod] || item.httpMethod}
+                        {methodLabels[item.method] || item.method}
                       </span>
                     </td>
-                    <td>
-                      {displayServiceName(item.service?.serviceName) !== "לא ידוע"
-                        ? displayServiceName(item.service?.serviceName)
-                        : serviceName(item.serviceId)}
-                    </td>
+                    <td>{displayServiceName(item.serviceName)}</td>
                     <td>
                       <div className="endpoints-actions">
                         <button className="endpoints-edit" onClick={() => openEdit(item)}>

@@ -312,7 +312,7 @@ function DashboardPage() {
                     <tr key={service.id}>
                       <td>{getServiceName(service.serviceName)}</td>
                       <td>{getEnvironmentName(service.environment)}</td>
-                      <td>{service.description || "—"}</td>
+                      <td>{service.details || "—"}</td>
                       <td>
                         <span
                           className={`status-label ${
@@ -399,7 +399,7 @@ function DashboardPage() {
                 <div className="update-dot" />
 
                 <div className="update-content">
-                  <strong>{update.message}</strong>
+                  <strong>{update.content}</strong>
                   <span>{formatDate(update.createdAt)}</span>
                 </div>
               </div>

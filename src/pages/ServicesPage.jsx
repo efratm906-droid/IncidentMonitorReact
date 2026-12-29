@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   getServices,
@@ -10,7 +9,7 @@ import "./ServicesPage.css";
 
 const emptyForm = {
   serviceName: "",
-  description: "",
+  details: "",
   environment: "Production",
 };
 
@@ -69,7 +68,7 @@ function ServicesPage() {
   function openEditForm(service) {
     setForm({
       serviceName: service.serviceName,
-      description: service.description,
+      details: service.details,
       environment: service.environment,
     });
     setEditingId(service.id);
@@ -108,7 +107,7 @@ function ServicesPage() {
       await deleteService(id);
       await loadServices();
     } catch {
-      setError("מחיקת השירות נכשלה.");
+      setError("מחיקת השירות נכשלה. לא ניתן למחוק שירות שיש לו תקלות.");
     }
   }
 
@@ -166,8 +165,8 @@ function ServicesPage() {
           <label>
             תיאור השירות
             <textarea
-              name="description"
-              value={form.description}
+              name="details"
+              value={form.details}
               onChange={handleChange}
               required
             />
@@ -220,6 +219,7 @@ function ServicesPage() {
                   <th>שם השירות</th>
                   <th>תיאור</th>
                   <th>סביבת עבודה</th>
+                  <th>תקלות פעילות</th>
                   <th>פעולות</th>
                 </tr>
               </thead>
@@ -228,7 +228,7 @@ function ServicesPage() {
                 {services.map((service) => (
                   <tr key={service.id}>
                     <td>{displayServiceName(service.serviceName)}</td>
-                    <td>{service.description}</td>
+                    <td>{service.details}</td>
                     <td>
                       <span
                         className={`environment-tag ${
@@ -240,6 +240,7 @@ function ServicesPage() {
                         {environmentLabels[service.environment] || service.environment}
                       </span>
                     </td>
+                    <td>{service.activeIncidentsCount}</td>
                     <td className="service-actions">
                       <button
                         onClick={() => openEditForm(service)}

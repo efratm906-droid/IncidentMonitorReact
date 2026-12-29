@@ -1,12 +1,25 @@
-
 import { useEffect, useState } from "react";
 import "./HealthChecksPage.css";
 
 const API = "http://localhost:5010/api";
 
+// המרת תאריך לפורמט של שדה תאריך ושעה, לפי השעון המקומי
+function toInputDate(value) {
+  const date = new Date(value);
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+
+  return local.toISOString().slice(0, 16);
+}
+
+const speedLabels = {
+  Fast: "מהיר",
+  Medium: "בינוני",
+  Slow: "איטי",
+};
+
 const emptyForm = {
-  checkedAt: new Date().toISOString().slice(0, 16),
-  responseTimeMs: "",
+  checkedAt: "",
+  durationMs: "",
   statusCode: "200",
   isSuccess: true,
   endpointId: "",
@@ -67,7 +80,7 @@ export default function HealthChecksPage() {
     setEditingId(null);
     setForm({
       ...emptyForm,
-      checkedAt: new Date().toISOString().slice(0, 16),
+      checkedAt: toInputDate(new Date()),
     });
     setError("");
     setShowForm(true);
@@ -76,10 +89,8 @@ export default function HealthChecksPage() {
   function openEdit(item) {
     setEditingId(item.id);
     setForm({
-      checkedAt: item.checkedAt
-        ? new Date(item.checkedAt).toISOString().slice(0, 16)
-        : "",
-      responseTimeMs: String(item.responseTimeMs ?? ""),
+      checkedAt: item.checkedAt ? toInputDate(item.checkedAt) : "",
+      durationMs: String(item.durationMs ?? ""),
       statusCode: String(item.statusCode ?? "200"),
       isSuccess: Boolean(item.isSuccess),
       endpointId: item.endpointId ? String(item.endpointId) : "",
@@ -106,14 +117,14 @@ export default function HealthChecksPage() {
   async function handleSubmit(event) {
     event.preventDefault();
 
-    if (!form.endpointId || form.responseTimeMs === "" || form.statusCode === "") {
+    if (!form.endpointId || form.durationMs === "" || form.statusCode === "") {
       setError("יש למלא את כל השדות ולבחור נקודת קצה.");
       return;
     }
 
     const body = {
-      checkedAt: new Date(form.checkedAt).toISOString(),
-      responseTimeMs: Number(form.responseTimeMs),
+      checkedAt: form.checkedAt,
+      durationMs: Number(form.durationMs),
       statusCode: Number(form.statusCode),
       isSuccess: form.isSuccess,
       endpointId: Number(form.endpointId),
@@ -156,11 +167,6 @@ export default function HealthChecksPage() {
     }
   }
 
-  function endpointName(id) {
-    const endpoint = endpoints.find((e) => e.id === id);
-    return endpoint?.path || "לא ידוע";
-  }
-
   const successCount = items.filter((x) => x.isSuccess).length;
   const failedCount = items.length - successCount;
 
@@ -195,7 +201,7 @@ export default function HealthChecksPage() {
               <select name="endpointId" value={form.endpointId} onChange={handleChange} required>
                 <option value="">בחירת נקודת קצה</option>
                 {endpoints.map((e) => (
-                  <option key={e.id} value={e.id}>{e.path}</option>
+                  <option key={e.id} value={e.id}>{e.displayName}</option>
                 ))}
               </select>
             </label>
@@ -216,8 +222,8 @@ export default function HealthChecksPage() {
               <input
                 type="number"
                 min="0"
-                name="responseTimeMs"
-                value={form.responseTimeMs}
+                name="durationMs"
+                value={form.durationMs}
                 onChange={handleChange}
                 required
               />
@@ -273,6 +279,7 @@ export default function HealthChecksPage() {
                   <th>נקודת קצה</th>
                   <th>תאריך בדיקה</th>
                   <th>זמן תגובה</th>
+                  <th>מהירות</th>
                   <th>קוד תגובה</th>
                   <th>תוצאה</th>
                   <th>פעולות</th>
@@ -283,14 +290,15 @@ export default function HealthChecksPage() {
                 {items.map((item) => (
                   <tr key={item.id}>
                     <td className="health-path">
-                      {item.endpoint?.path || endpointName(item.endpointId)}
+                      {item.endpointName}
                     </td>
                     <td>
                       {item.checkedAt
                         ? new Date(item.checkedAt).toLocaleString("he-IL")
                         : "—"}
                     </td>
-                    <td>{item.responseTimeMs} אלפיות השנייה</td>
+                    <td>{item.durationMs} אלפיות השנייה</td>
+                    <td>{speedLabels[item.speedLevel] || "—"}</td>
                     <td>{item.statusCode}</td>
                     <td>
                       <span className={item.isSuccess ? "health-status success" : "health-status failure"}>
@@ -312,7 +320,7 @@ export default function HealthChecksPage() {
 
                 {items.length === 0 && (
                   <tr>
-                    <td colSpan="6" className="health-empty">אין בדיקות להצגה</td>
+                    <td colSpan="7" className="health-empty">אין בדיקות להצגה</td>
                   </tr>
                 )}
               </tbody>

@@ -215,22 +215,20 @@ export default function IncidentsPage() {
 
   // הצגת שם השירות בעברית
   function getServiceName(incident) {
-    const name =
-      incident.service?.serviceName ||
-      services.find((s) => s.id === incident.serviceId)?.serviceName;
-
-    return getServiceLabel(name);
+    return getServiceLabel(incident.serviceName);
   }
 
   // הצגת שם המהנדס
   function getEngineerName(incident) {
-    const engineer =
-      incident.assignedEngineer ||
-      engineers.find((e) => e.id === incident.assignedEngineerId);
+    return incident.engineerName || "לא ידוע";
+  }
 
-    if (!engineer) return "לא ידוע";
+  // הצגת מספר הימים שהתקלה פתוחה (שדה מחושב מהשרת)
+  function getDaysOpen(incident) {
+    if (incident.daysOpen === 0) return "פחות מיום";
+    if (incident.daysOpen === 1) return "יום אחד";
 
-    return `${engineer.firstName} ${engineer.lastName}`;
+    return `${incident.daysOpen} ימים`;
   }
 
   return (
@@ -347,7 +345,7 @@ export default function IncidentsPage() {
 
                   {engineers.map((engineer) => (
                     <option key={engineer.id} value={engineer.id}>
-                      {engineer.firstName} {engineer.lastName}
+                      {engineer.fullName}
                     </option>
                   ))}
                 </select>
@@ -453,6 +451,8 @@ export default function IncidentsPage() {
                   <th>מצב</th>
                   <th>מהנדס אחראי</th>
                   <th>תאריך פתיחה</th>
+                  <th>תאריך סגירה</th>
+                  <th>משך התקלה</th>
                   <th>פעולות</th>
                 </tr>
               </thead>
@@ -493,6 +493,10 @@ export default function IncidentsPage() {
                     <td>{getEngineerName(incident)}</td>
 
                     <td>{formatDate(incident.openedAt)}</td>
+
+                    <td>{formatDate(incident.closedAt)}</td>
+
+                    <td>{getDaysOpen(incident)}</td>
 
                     <td>
                       <div className="incident-actions">

@@ -12,7 +12,7 @@ const emptyForm = {
   firstName: "",
   lastName: "",
   email: "",
-  slackHandle: "",
+  slackName: "",
   preferredChannelId: "",
   isOnCall: false,
 };
@@ -73,7 +73,7 @@ export default function EngineersPage() {
       firstName: engineer.firstName || "",
       lastName: engineer.lastName || "",
       email: engineer.email || "",
-      slackHandle: engineer.slackHandle || "",
+      slackName: engineer.slackName || "",
       preferredChannelId: engineer.preferredChannelId
         ? String(engineer.preferredChannelId)
         : "",
@@ -115,7 +115,7 @@ export default function EngineersPage() {
       firstName: form.firstName.trim(),
       lastName: form.lastName.trim(),
       email: form.email.trim(),
-      slackHandle: form.slackHandle.trim(),
+      slackName: form.slackName.trim(),
       preferredChannelId: form.preferredChannelId
         ? Number(form.preferredChannelId)
         : null,
@@ -143,7 +143,7 @@ export default function EngineersPage() {
 
   async function handleDelete(engineer) {
     const confirmed = window.confirm(
-      `האם למחוק את ${engineer.firstName} ${engineer.lastName}?`
+      `האם למחוק את ${engineer.fullName}?`
     );
 
     if (!confirmed) return;
@@ -252,8 +252,8 @@ export default function EngineersPage() {
               <label>
                 שם משתמש בסלאק
                 <input
-                  name="slackHandle"
-                  value={form.slackHandle}
+                  name="slackName"
+                  value={form.slackName}
                   onChange={handleChange}
                   placeholder="@username"
                 />
@@ -271,7 +271,7 @@ export default function EngineersPage() {
                   {channels.map((channel) => (
                     <option key={channel.id} value={channel.id}>
                       {getChannelName(channel.name)}
-                      {channel.isEnabled === false ? " (לא פעיל)" : ""}
+                      {channel.isActive === false ? " (לא פעיל)" : ""}
                     </option>
                   ))}
                 </select>
@@ -344,12 +344,12 @@ export default function EngineersPage() {
               {engineers.map((engineer) => (
                 <tr key={engineer.id}>
                   <td className="engineer-name">
-                    {engineer.firstName} {engineer.lastName}
+                    {engineer.fullName}
                   </td>
 
                   <td>{engineer.email}</td>
 
-                  <td>{engineer.slackHandle || "—"}</td>
+                  <td>{engineer.slackName || "—"}</td>
 
                   <td>
                     <span
@@ -364,7 +364,7 @@ export default function EngineersPage() {
                   </td>
 
                   <td>
-                    {getChannelName(engineer.preferredChannel?.name)}
+                    {getChannelName(engineer.preferredChannelName)}
                   </td>
 
                   <td>
